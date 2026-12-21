@@ -1,0 +1,4 @@
+{
+    "latex-workshop.formatting.latex": "latexindent",
+    "latex-workshop.latexindent.path": "/Users/mattia/.local/bin/latexindent"
+}

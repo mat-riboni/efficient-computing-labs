@@ -68,11 +68,10 @@ instructions will be \textbf{automatically discarded}.
 \end{tcolorbox}
 
 \begin{center}
-\Large \textbf{HW2 -- Group\texttt{N}}\\
-\normalsize (Replace \texttt{N} with your group ID)\\[6pt]
+\Large \textbf{HW2 -- Group\texttt{3}}\\
 
 \begin{tabular}{lll}
-\textbf{Surname Name} (s\texttt{XXXXXX}) & \textbf{Surname Name} (s\texttt{XXXXXX}) & \textbf{Surname Name} (s\texttt{XXXXXX}) \\
+\textbf{Riboni Mattia} (s\texttt{361845}) & \textbf{Mori Dario} (s\texttt{355152}) & \textbf{Maggioni Mattia} (s\texttt{359927}) \\
 \end{tabular}
 \end{center}
 
@@ -90,9 +89,9 @@ instructions will be \textbf{automatically discarded}.
 \toprule
 \textbf{Metric} & \textbf{Value} \\
 \midrule
-PyTorch Train Accuracy (\%) &  100\%\\
-PyTorch Test Accuracy (\%) & 95\% \\
-ONNX FP32 Test Accuracy (\%) & 95\% \\
+PyTorch Train Accuracy (\%) &  100\\
+PyTorch Test Accuracy (\%) & 95 \\
+ONNX FP32 Test Accuracy (\%) & 95 \\
 ONNX FP32 Storage Size (MB) &  36.4\\
 ONNX FP32 Median Latency on RPi 4 (ms) & 0.834 \\
 ONNX FP32 Peak RAM on RPi 4 (MB) &  1.07 \\
@@ -115,20 +114,23 @@ ONNX FP32 Peak RAM on RPi 4 (MB) &  1.07 \\
 \toprule
 \textbf{Variant} & \textbf{Test Acc. (\%)} & \textbf{$\Delta$ vs. FP32 (pp)} & \textbf{Storage (MB)} & \textbf{Latency (ms)} & \textbf{RAM (MB)} \\
 \midrule
-FP32 & 95\% & 0.00 & 36.4 & 0.834 & 1.07 \\
-4-bit weight-only & 96.5\% & +1.5 & 5.92 & 0.920 & 1.04 \\
-Dynamic 8-bit & 95.5\% & +0.5 & 9.13 & 0.912 & 1.02 \\
-Static 8-bit & 95.5\% & +0.5 & 9.13 & 0.998 & 1.02 \\
+FP32 & 95 & 0.00 & 36.4 & 0.834 & 1.07 \\
+4-bit weight-only & 96.5 & +1.5 & 5.92 & 0.920 & 1.04 \\
+Dynamic 8-bit & 95.5 & +0.5 & 9.13 & 0.912 & 1.02 \\
+Static 8-bit & 95.5 & +0.5 & 9.13 & 0.998 & 1.02 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \noindent
-\textit{Selected Optimal Scheme:} [answer here]
+\textit{Selected Optimal Scheme:} 4-bit weight-only
 
 \medskip
 \noindent
-\textit{Motivate your choice and explain the reasons of the experimental results:} [answer here]
+\textit{Motivate your choice and explain the reasons of the experimental results:} 4-bit weight-only is the best choice because it gives the smallest file size and the highest accuracy.
+Its latency and RAM usage are almost identical to Dynamic 8-bit and similar to Static 8-bit. Since most of the model size is in the token embedding table,
+ 4-bit packing gives the biggest compression. Latency increases slightly compared to FP32 because the model is very small and 
+ dequantization adds overhead, while the small accuracy increase is likely due to chance on a small 200 sample test set.
 
 % ==============================================================================
 \section{Intent Classifier Quantization}
@@ -143,18 +145,28 @@ Static 8-bit & 95.5\% & +0.5 & 9.13 & 0.998 & 1.02 \\
 \toprule
 \textbf{Variant} & \textbf{Acc. (\%)} & \textbf{$\Delta$ vs. FP32 (pp)} & \textbf{Storage (MB)} & \textbf{Latency (ms)} & \textbf{RAM (MB)} \\
 \midrule
-FP32 (\texttt{intent\_classifier.onnx}) & 70\% & 0.00 & 54.90 & 19.564 & 19.24 \\
-Uniform 4-bit weight-only & 69.5\% & -0.5 & 8.49 & 17.170 & 4.11 \\
-Uniform Dynamic 8-bit & 66\% & -4.0 & 41.78 & 19.558 & 5.73 \\
-Uniform Static 8-bit & 69\% & -1.0 & 41.73 & 14.577 & 5.73 \\
-\texttt{intent\_classifier\_opt.onnx} &  &  &  &  &  \\
+FP32 (\texttt{intent\_classifier.onnx}) & 70 & 0.00 & 54.90 & 19.564 & 19.24 \\
+Uniform 4-bit weight-only & 69.5 & -0.5 & 8.49 & 17.170 & 4.11 \\
+Uniform Dynamic 8-bit & 69 & -1.0 & 41.73 & 14.577 & 5.73 \\ 
+Uniform Static 8-bit & 66 & -4.0 & 41.78 & 19.558 & 5.73 \\
+\texttt{intent\_classifier\_opt.onnx} & 69.5 & -0.5 & 8.49 & 17.170 & 4.11 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \noindent
 
-\textit{Describe and justify your quantization pipeline design by identifying the size-bottleneck layers, the latency-bottleneck layers, and the bitwidth assigned to each:} [answer here]
+\textit{Describe and justify your quantization pipeline design by identifying the size-bottleneck layers, the latency-bottleneck layers, and the bitwidth assigned to each:}
+The \textbf{size bottleneck} is the word-embedding table (Gather): Dynamic INT8 shrinks only the
+linear layers and still leaves 41.73 MB, so embeddings and the other FP32 tensors make up about 68\% of the model.
+The latency bottleneck is the encoder MatMuls.
+Our pipeline intent\_classifier\_opt.onnx assigns INT4 weight-only 
+to both: the embeddings via GatherBlockQuantized and all MatMuls via MatMulNBits. With accuracy\_level=4, activations
+are quantized to INT8 at runtime inside MatMulNBits, which cuts MatMul time. Dynamic INT8 (per-channel MatMul and Gemm) is the fastest at 14.58 ms, but at
+41.73 MB it is almost 5 times larger because the embedding stays FP32. Static INT8 is the worst option.
+Its extra Q/DQ nodes cancel the MatMul gains. MinMax calibration on outlier-heavy activations costs 4 pp of accuracy. 
+LayerNorm, Softmax and GELU stay FP32
+in all variants. We select W4 because it gives the best size reduction with near-baseline accuracy and lower latency than FP32.
 
 % ==============================================================================
 \section{Threshold Exploration for End-to-End Staged Inference}
@@ -201,6 +213,9 @@ Always-On ($\tau = 0$) & 100.0 &100.0 &57.0  &69.0  &18.09  \\
 
 \medskip
 \noindent
-\textit{Justify your selection of tau*}: it's the value that obtain the highest accuracy while the latency varies the least.
+\textit{Justify your selection of tau*}: 
+$\tau^* = 0.50$ achieves the peak end-to-end accuracy and lowest false action rate (2.0\%) while cutting latency by 50\% circa
+compared to Always-On. Among the three optimal thresholds ($\tau \in \{0.25, 0.40, 0.50\}$), choosing the upper bound $\tau^* = 0.50$ 
+provides a safer margin against false triggers in a smart-home controller without losing supported-command recall (97.0\%), unlike $\tau \ge 0.65$.
 
 \end{document}
