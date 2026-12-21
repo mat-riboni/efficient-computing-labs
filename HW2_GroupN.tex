@@ -161,7 +161,7 @@ Uniform Static 8-bit & 69\% & -1.0 & 41.73 & 14.577 & 5.73 \\
 % ==============================================================================
 
 \subsection{Threshold Sweep Results}
-Using the Raspberry Pi 4 median latencies $L_{\text{gate}} = \blank\text{ ms}$ (\texttt{gatekeeper\_opt.onnx}) and $L_{\text{clf}} = \blank\text{ ms}$ (\texttt{intent\_classifier\_opt.onnx}), Table~\ref{tab:cascade} reports the end-to-end staged inference metrics across $\tau \in [0.05, 0.95]$.
+Using the Raspberry Pi 4 median latencies $L_{\text{gate}} = \text{0.92 ms}$ (\texttt{gatekeeper\_opt.onnx}) and $L_{\text{clf}} = \text{17.17 ms}$ (\texttt{intent\_classifier\_opt.onnx}), Table~\ref{tab:cascade} reports the end-to-end staged inference metrics across $\tau \in [0.05, 0.95]$.
 
 \begin{table}[h!]
 \centering
@@ -172,16 +172,16 @@ Using the Raspberry Pi 4 median latencies $L_{\text{gate}} = \blank\text{ ms}$ (
 \toprule
 \textbf{Threshold $\tau$} & \textbf{$r(\tau)$ (\%)} & \textbf{Supp. Recall (\%)} & \textbf{False Action (\%)} & \textbf{E2E Acc. (\%)} & \textbf{Est. Latency (ms)} \\
 \midrule
-0.05 &  &  &  &  &  \\
-0.15 &  &  &  &  &  \\
-0.25 &  &  &  &  &  \\
-0.40 &  &  &  &  &  \\
-0.50 &  &  &  &  &  \\
-0.65 &  &  &  &  &  \\
-0.80 &  &  &  &  &  \\
-0.95 &  &  &  &  &  \\
+0.05 &57.0  &97.0  &13.0  &89.5  &10.71  \\
+0.15 &52.0  &97.0  &5.0  &93.5  &9.85  \\
+0.25 &50.5  &97.0  &2.0  &95.0  &9.59  \\
+0.40 &50.5  &97.0  &2.0  &95.0  &9.59  \\
+0.50 &50.5  &97.0  &2.0  &95.0  &9.59  \\
+0.65 &50.0  &96.0  &2.0  &94.5  &9.51  \\
+0.80 &48.0  &94.0  &2.0  &94.0  &9.16  \\
+0.95 &43.5  &85.0  &2.0  &89.5  &8.39  \\
 \midrule
-Always-On ($\tau = 0$) & 100.0 & --- &  &  &  \\
+Always-On ($\tau = 0$) & 100.0 &100.0 &57.0  &69.0  &18.09  \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -190,17 +190,17 @@ Always-On ($\tau = 0$) & 100.0 & --- &  &  &  \\
 
 \begin{figure}[h!]
 \centering
-% Replace the placeholder box below with: \includegraphics[width=0.78\textwidth]{figures/pareto_curve.pdf}
-\fbox{\parbox[c][5.2cm][c]{0.78\textwidth}{\centering\textit{Insert End-to-End Accuracy (\%) vs.\ Estimated Latency (ms) Pareto curve here.}}}
+% Replace the placeholder box below with: 
+\includegraphics[width=0.65\textwidth]{Tradeoff HW2 ECAI.png}
 \caption{End-to-end accuracy versus latency $L_{\text{e2e}}(\tau)$ across threshold values $\tau$}
 \label{fig:pareto}
 \end{figure}
 
 \noindent
-\textit{Recommended Operating Threshold:} $\tau^* = \blank$
+\textit{Recommended Operating Threshold:} $\tau^* = 0.5$
 
 \medskip
 \noindent
-\textit{Justify your selection of tau*}: [answer here]
+\textit{Justify your selection of tau*}: it's the value that obtain the highest accuracy while the latency varies the least.
 
 \end{document}
